@@ -514,11 +514,11 @@ declare namespace bkper {
          */
         email?: string;
         /**
-         * The unique id that identifies the Collaborator in the Book
+         * The unique id that identifies the Collaborator in the Book or Collection
          */
         id?: string;
         /**
-         * The permission the Collaborator has in the Book
+         * The permission the Collaborator has in the Book or Collection. POSTER and RECORDER apply only to Books.
          */
         permission?: "OWNER" | "EDITOR" | "POSTER" | "RECORDER" | "VIEWER" | "NONE";
         /**
@@ -558,9 +558,15 @@ declare namespace bkper {
          */
         ownerUsername?: string;
         /**
-         * The permission the current user has in the Collection. E.g. OWNER, EDITOR, NONE
+         * The permission the current user has in the Collection. E.g. OWNER, EDITOR, VIEWER, NONE
          */
         permission?: "OWNER" | "EDITOR" | "POSTER" | "RECORDER" | "VIEWER" | "NONE";
+        /**
+         * The key/value custom properties of the Collection
+         */
+        properties?: {
+            [name: string]: string;
+        };
         /**
          * The last update timestamp, in milliseconds
          */
@@ -1177,6 +1183,51 @@ declare namespace Paths {
         }
         export interface QueryParameters {
             message?: /* Optional message to send with the invitation email */ Parameters.Message;
+        }
+        namespace Responses {
+            export type $200 = bkper.Collaborator;
+            export type Default = /* A JSON error response. API operation errors use the nested `error` object. Public API proxy errors use the Problem Details fields. */ bkper.ApiError;
+        }
+    }
+    namespace AddCollaboratorToBooks {
+        export interface BodyParameters {
+            BookList: Parameters.BookList;
+        }
+        namespace Parameters {
+            export type BookList = bkper.BookList;
+            /**
+             * The email of the collaborator
+             */
+            export type Email = string;
+            /**
+             * Optional message to send with the invitation email
+             */
+            export type Message = string;
+            /**
+             * The permission granted on every book
+             */
+            export type Permission = "OWNER" | "EDITOR" | "POSTER" | "RECORDER" | "VIEWER" | "NONE";
+        }
+        export interface QueryParameters {
+            email: /* The email of the collaborator */ Parameters.Email;
+            permission: /* The permission granted on every book */ Parameters.Permission;
+            message?: /* Optional message to send with the invitation email */ Parameters.Message;
+        }
+        namespace Responses {
+            export type $200 = bkper.BookList;
+            export type Default = /* A JSON error response. API operation errors use the nested `error` object. Public API proxy errors use the Problem Details fields. */ bkper.ApiError;
+        }
+    }
+    namespace AddCollectionCollaborator {
+        export interface BodyParameters {
+            Collaborator: Parameters.Collaborator;
+        }
+        namespace Parameters {
+            export type Collaborator = bkper.Collaborator;
+            export type Id = string;
+        }
+        export interface PathParameters {
+            id: Parameters.Id;
         }
         namespace Responses {
             export type $200 = bkper.Collaborator;
@@ -2049,6 +2100,18 @@ declare namespace Paths {
             export type Default = /* A JSON error response. API operation errors use the nested `error` object. Public API proxy errors use the Problem Details fields. */ bkper.ApiError;
         }
     }
+    namespace ListCollectionCollaborators {
+        namespace Parameters {
+            export type Id = string;
+        }
+        export interface PathParameters {
+            id: Parameters.Id;
+        }
+        namespace Responses {
+            export type $200 = /* An ordered list of Collaborator */ bkper.CollaboratorPayloadCollection;
+            export type Default = /* A JSON error response. API operation errors use the nested `error` object. Public API proxy errors use the Problem Details fields. */ bkper.ApiError;
+        }
+    }
     namespace ListCollections {
         namespace Responses {
             export type $200 = bkper.CollectionList;
@@ -2345,6 +2408,23 @@ declare namespace Paths {
         export interface PathParameters {
             bookId: /* The id of the book. Same bookId url param on Bkper */ Parameters.BookId;
             id: /* The collaborator id or email */ Parameters.Id;
+        }
+        namespace Responses {
+            export type $200 = bkper.Collaborator;
+            export type Default = /* A JSON error response. API operation errors use the nested `error` object. Public API proxy errors use the Problem Details fields. */ bkper.ApiError;
+        }
+    }
+    namespace RemoveCollectionCollaborator {
+        namespace Parameters {
+            export type Id = string;
+            /**
+             * The collaborator id or email
+             */
+            export type IdOrEmail = string;
+        }
+        export interface PathParameters {
+            id: Parameters.Id;
+            idOrEmail: /* The collaborator id or email */ Parameters.IdOrEmail;
         }
         namespace Responses {
             export type $200 = bkper.Collaborator;
